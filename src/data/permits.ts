@@ -10,7 +10,14 @@ export type WorkTypeId = 'fire' | 'height' | 'earth' | 'gas' | 'confined' | 'ele
 export type Text = Tr | string;
 
 export type Person = { id: string; name: string; initials: string; position: Tr };
-export type Step = { role: Role; personId: string; signedAt?: string; rejected?: boolean; comment?: string };
+export type Step = {
+  role: Role;
+  personId: string;
+  signedAt?: string;
+  signedVia?: 'egov' | 'egovBusiness'; // ЭЦҚ қай қосымша арқылы қойылды
+  rejected?: boolean;
+  comment?: string;
+};
 export type Measure = { id: MeasureId; value: Text; done: boolean };
 export type Gas = { h2s: number; co: number; lel: number; o2: number; takenAt: string };
 
@@ -210,7 +217,7 @@ export const initialPermits: Permit[] = [
     status: 'pending',
     createdAt: at(0, 7, 20),
     steps: [
-      { role: 'issuer', personId: 'p1', signedAt: at(0, 7, 42) },
+      { role: 'issuer', personId: 'p1', signedAt: at(0, 7, 42), signedVia: 'egov' },
       { role: 'admitter', personId: ME },
       { role: 'performer', personId: 'p2' },
       { role: 'approver', personId: 'p3' },
@@ -241,10 +248,10 @@ export const initialPermits: Permit[] = [
     status: 'approved',
     createdAt: at(-1, 16),
     steps: [
-      { role: 'issuer', personId: 'p1', signedAt: at(-1, 16, 30) },
-      { role: 'admitter', personId: ME, signedAt: at(0, 7, 5) },
-      { role: 'performer', personId: 'p4', signedAt: at(0, 7, 12) },
-      { role: 'approver', personId: 'p3', signedAt: at(0, 7, 30) },
+      { role: 'issuer', personId: 'p1', signedAt: at(-1, 16, 30), signedVia: 'egov' },
+      { role: 'admitter', personId: ME, signedAt: at(0, 7, 5), signedVia: 'egov' },
+      { role: 'performer', personId: 'p4', signedAt: at(0, 7, 12), signedVia: 'egov' },
+      { role: 'approver', personId: 'p3', signedAt: at(0, 7, 30), signedVia: 'egov' },
     ],
     brigade: [
       { personId: 'p4', briefed: true },
@@ -266,9 +273,9 @@ export const initialPermits: Permit[] = [
     status: 'pending',
     createdAt: at(0, 10),
     steps: [
-      { role: 'issuer', personId: 'p7', signedAt: at(0, 10, 15) },
-      { role: 'admitter', personId: ME, signedAt: at(0, 10, 40) },
-      { role: 'performer', personId: 'p6', signedAt: at(0, 11, 2) },
+      { role: 'issuer', personId: 'p7', signedAt: at(0, 10, 15), signedVia: 'egov' },
+      { role: 'admitter', personId: ME, signedAt: at(0, 10, 40), signedVia: 'egov' },
+      { role: 'performer', personId: 'p6', signedAt: at(0, 11, 2), signedVia: 'egov' },
       { role: 'approver', personId: 'p3' },
     ],
     brigade: [{ personId: 'p6', briefed: true }],
@@ -295,10 +302,10 @@ export const initialPermits: Permit[] = [
     status: 'closed',
     createdAt: at(-2, 15),
     steps: [
-      { role: 'issuer', personId: 'p1', signedAt: at(-2, 15, 20) },
-      { role: 'admitter', personId: ME, signedAt: at(-1, 7, 30) },
-      { role: 'performer', personId: 'p5', signedAt: at(-1, 7, 40) },
-      { role: 'approver', personId: 'p3', signedAt: at(-1, 7, 55) },
+      { role: 'issuer', personId: 'p1', signedAt: at(-2, 15, 20), signedVia: 'egov' },
+      { role: 'admitter', personId: ME, signedAt: at(-1, 7, 30), signedVia: 'egov' },
+      { role: 'performer', personId: 'p5', signedAt: at(-1, 7, 40), signedVia: 'egov' },
+      { role: 'approver', personId: 'p3', signedAt: at(-1, 7, 55), signedVia: 'egov' },
     ],
     brigade: [
       { personId: 'p5', briefed: true },

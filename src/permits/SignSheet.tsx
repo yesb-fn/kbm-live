@@ -1,4 +1,4 @@
-// Қол қою терезесі: тексеру белгісі + кіру коды (сол код тексеріледі)
+// Қол қою: тексеру белгісі → кіру коды (иесін растау) → eGov mobile / eGov Business арқылы ЭЦҚ (прототипте симуляция)
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -7,6 +7,7 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { colors, radius } from '@/theme/colors';
 import { PIN_LENGTH, useAuth } from '@/auth/AuthContext';
 import { PinPad } from '@/auth/PinPad';
+import { simulateEgovSign, signAppLabel, type SignApp } from './egovSign';
 import { PrimaryButton, useL } from './ui';
 
 type Mode = 'sign' | 'reject';
@@ -23,7 +24,7 @@ export function SignSheet({
   visible: boolean;
   mode: Mode;
   onClose: () => void;
-  onSign: () => void;
+  onSign: (via: SignApp) => void;
   onReject: (comment: string) => void;
 }) {
   const L = useL();
@@ -31,20 +32,23 @@ export function SignSheet({
   const [checked, setChecked] = useState(false);
   const [pin, setPin] = useState('');
   const [comment, setComment] = useState('');
-  const [state, setState] = useState<'form' | 'checking' | 'done'>('form');
+  // form: тексеру + код → choose: ЭЦҚ қосымшасын таңдау → external: eGov-та қол қою (симуляция) → done
+  const [state, setState] = useState<'form' | 'choose' | 'external' | 'done'>('form');
+  const [app, setApp] = useState<SignApp>('egov');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const { verify } = useAuth();
 
-  const finish = () => {
-    setState('checking');
+  const goEgov = async (a: SignApp) => {
+    setApp(a);
+    setState('external');
+    // Нақты жүйеде: Linking.openURL(buildMgovSignLink(api1)) → eGov қосымшасы ашылады → қолтаңба серверге түседі
+    await simulateEgovSign();
+    setState('done');
     setTimeout(() => {
-      setState('done');
-      setTimeout(() => {
-        onSign();
-        onClose();
-      }, 1100);
-    }, 700);
+      onSign(a);
+      onClose();
+    }, 1300);
   };
 
   const onPin = async (v: string) => {
@@ -55,7 +59,7 @@ export function SignSheet({
     setBusy(true);
     const r = await verify(v); // қол қою коды = кіру коды
     setBusy(false);
-    if (r.ok) finish();
+    if (r.ok) setState('choose');
     else {
       setError(
         r.blockedUntil
@@ -77,18 +81,69 @@ export function SignSheet({
       <View style={s.backdrop}>
         <View style={s.sheet}>
           <View style={s.grab} />
-          {state !== 'form' ? (
+          {state === 'choose' ? (
+            <View>
+              <Text style={s.title}>{L('ЭЦҚ-мен қол қою', 'Подпись ЭЦП', 'Sign with e-signature')}</Text>
+              <Text style={s.sub}>
+                {L(
+                  'Код дұрыс. Енді нарядқа ЭЦҚ қойылады: телефондағы eGov қосымшасы ашылады.',
+                  'Код верный. Теперь наряд подписывается ЭЦП: откроется приложение eGov на телефоне.',
+                  'Code accepted. Now the permit is signed with your e-signature in the eGov app.',
+                )}
+              </Text>
+              {(['egov', 'egovBusiness'] as SignApp[]).map((a) => (
+                <Pressable key={a} onPress={() => goEgov(a)} accessibilityRole="button" style={s.appBtn}>
+                  <View style={s.appIcon}>
+                    <Ionicons name={a === 'egov' ? 'phone-portrait-outline' : 'briefcase-outline'} size={22} color={colors.navy} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={s.appName}>{signAppLabel[a]}</Text>
+                    <Text style={s.appSub}>
+                      {a === 'egov'
+                        ? L('Жеке тұлғаның ЭЦҚ', 'ЭЦП физического лица', 'Personal e-signature')
+                        : L('Ұйым қызметкерінің ЭЦҚ', 'ЭЦП сотрудника организации', 'Employee e-signature')}
+                    </Text>
+                  </View>
+                  <Ionicons name="open-outline" size={18} color={colors.muted} />
+                </Pressable>
+              ))}
+              <View style={s.demoNote}>
+                <Ionicons name="information-circle-outline" size={16} color={colors.muted} />
+                <Text style={s.demoText}>
+                  {L(
+                    'Прототипте бұл қадам симуляция. Нақты қосу: Smart Bridge арқылы eGov QR/кросс-қол қою сервисі.',
+                    'В прототипе этот шаг симулируется. Реальное подключение — через сервис QR/кросс-подписания eGov на Smart Bridge.',
+                    'Simulated in the prototype. Production: eGov QR/cross-signing service via Smart Bridge.',
+                  )}
+                </Text>
+              </View>
+              <Pressable onPress={onClose} accessibilityRole="button" style={s.cancel}>
+                <Text style={s.cancelText}>{L('Болдырмау', 'Отмена', 'Cancel')}</Text>
+              </Pressable>
+            </View>
+          ) : state !== 'form' ? (
             <View style={s.center}>
               <View style={[s.bigIcon, { backgroundColor: state === 'done' ? colors.okSoft : colors.blueSoft }]}>
                 <Ionicons
-                  name={state === 'done' ? 'checkmark-circle' : 'shield-checkmark-outline'}
+                  name={state === 'done' ? 'checkmark-circle' : 'open-outline'}
                   size={56}
                   color={state === 'done' ? colors.ok : colors.blue}
                 />
               </View>
               <Text style={s.doneTitle}>
-                {state === 'done' ? L('Қол қойылды', 'Подписано', 'Signed') : L('Тексерілуде…', 'Проверка…', 'Verifying…')}
+                {state === 'done'
+                  ? L('ЭЦҚ қойылды', 'Подписано ЭЦП', 'Signed with e-signature')
+                  : L(`${signAppLabel[app]} ашылды…`, `Открыт ${signAppLabel[app]}…`, `${signAppLabel[app]} opened…`)}
               </Text>
+              {state === 'external' ? (
+                <Text style={s.doneSub}>
+                  {L(
+                    'ЭЦҚ-мен қол қойып, KBM Live-қа оралыңыз. (Симуляция: 2 секундтан соң автоматты түрде.)',
+                    'Подпишите ЭЦП и вернитесь в KBM Live. (Симуляция: автоматически через 2 секунды.)',
+                    'Sign with your e-signature and come back. (Simulation: automatic in 2 seconds.)',
+                  )}
+                </Text>
+              ) : null}
               {state === 'done' ? (
                 <Text style={s.doneSub}>
                   {L('Кезек келесі қатысушыға жіберілді', 'Наряд передан следующему участнику', 'Sent to the next participant')}
@@ -214,6 +269,22 @@ const s = StyleSheet.create({
     color: colors.text,
     textAlignVertical: 'top',
   },
+  appBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginTop: 12,
+    padding: 14,
+    borderRadius: radius.md,
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    minHeight: 64,
+  },
+  appIcon: { width: 42, height: 42, borderRadius: 12, backgroundColor: colors.blueSoft, alignItems: 'center', justifyContent: 'center' },
+  appName: { fontSize: 16, fontWeight: '700', color: colors.text },
+  appSub: { fontSize: 13, color: colors.muted, marginTop: 2 },
+  demoNote: { flexDirection: 'row', gap: 6, marginTop: 14, padding: 10, borderRadius: 10, backgroundColor: '#F3F5F8' },
+  demoText: { flex: 1, fontSize: 12, color: colors.muted, lineHeight: 17 },
   center: { alignItems: 'center', paddingVertical: 28 },
   bigIcon: { width: 100, height: 100, borderRadius: 50, alignItems: 'center', justifyContent: 'center' },
   doneTitle: { marginTop: 16, fontSize: 20, fontWeight: '800', color: colors.text },

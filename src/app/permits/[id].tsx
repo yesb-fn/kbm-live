@@ -9,6 +9,7 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { signAlertId, useNotifications } from '@/notifications/NotificationsContext';
 import { usePermits } from '@/permits/PermitsContext';
 import { SignSheet } from '@/permits/SignSheet';
+import { signAppLabel } from '@/permits/egovSign';
 import { Chip, PageHeader, PrimaryButton, Section, StatusPill, WorkIcon, fmtDay, fmtTime, useL, useTxt } from '@/permits/ui';
 import { colors, radius } from '@/theme/colors';
 
@@ -108,7 +109,7 @@ export default function PermitScreen() {
           visible
           mode={sheet}
           onClose={() => setSheet(null)}
-          onSign={() => sign(p.id)}
+          onSign={(via) => sign(p.id, via)}
           onReject={(c) => reject(p.id, c)}
         />
       ) : null}
@@ -212,7 +213,7 @@ function Overview({ p }: { p: Permit }) {
                 {step.rejected
                   ? `${L('Қайтарды', 'Отклонил', 'Rejected')}: ${step.comment ?? ''}`
                   : step.signedAt
-                    ? `${L('ЭЦҚ қойылды', 'Подписано ЭЦП', 'Signed')} · ${fmtDay(step.signedAt, lang)} ${fmtTime(step.signedAt)}`
+                    ? `${L('ЭЦҚ қойылды', 'Подписано ЭЦП', 'Signed with e-signature')}${step.signedVia ? ` (${signAppLabel[step.signedVia]})` : ''} · ${fmtDay(step.signedAt, lang)} ${fmtTime(step.signedAt)}`
                     : isWaiting
                       ? L('Қол қоюды күтуде · push жіберілді', 'Ожидает подписи · push отправлен', 'Awaiting signature · push sent')
                       : L('Кезекте', 'В очереди', 'Queued')}

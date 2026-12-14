@@ -6,7 +6,7 @@ type Value = {
   permits: Permit[];
   mine: Permit[]; // менің қолым керек
   get: (id: string) => Permit | undefined;
-  sign: (id: string) => void;
+  sign: (id: string, via?: 'egov' | 'egovBusiness') => void;
   reject: (id: string, comment: string) => void;
   create: (p: Omit<Permit, 'id' | 'createdAt' | 'status'>) => string;
   setPhoto: (id: string, key: 'before' | 'during' | 'after') => void;
@@ -23,14 +23,14 @@ export function PermitsProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const sign = useCallback(
-    (id: string) =>
+    (id: string, via: 'egov' | 'egovBusiness' = 'egov') =>
       update(id, (p) => {
         const now = new Date().toISOString();
         let signedMine = false;
         const steps = p.steps.map((s) => {
           if (!signedMine && !s.signedAt && s.personId === ME) {
             signedMine = true;
-            return { ...s, signedAt: now };
+            return { ...s, signedAt: now, signedVia: via };
           }
           return s;
         });
