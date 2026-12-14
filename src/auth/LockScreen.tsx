@@ -1,9 +1,9 @@
 // Кіру экраны: бірінші рет — код ойлап табу, кейін — кодпен кіру.
-import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BrandLogo } from '@/components/BrandLogo';
 import { LangSwitch } from '@/components/LangSwitch';
 import { employee } from '@/data/mock';
 import { useLanguage } from '@/i18n/LanguageContext';
@@ -41,10 +41,11 @@ function Top({ title, sub }: { title: string; sub: string }) {
   return (
     <View style={s.top}>
       <View style={s.brandRow}>
-        <View style={s.logo}>
-          <Ionicons name="water" size={18} color={colors.navy} />
+        <BrandLogo size={40} />
+        <View>
+          <Text style={s.brand}>KBM Live</Text>
+          <Text style={s.brandSub}>«Қаражанбасмұнай» АҚ</Text>
         </View>
-        <Text style={s.brand}>KBM Live</Text>
         <View style={{ flex: 1 }} />
         <LangSwitch dark />
       </View>
@@ -201,7 +202,7 @@ const s = StyleSheet.create({
   root: { zIndex: 100, paddingHorizontal: 20, justifyContent: 'space-between' },
   top: {},
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  logo: { width: 32, height: 32, borderRadius: 10, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
+  brandSub: { color: 'rgba(255,255,255,0.75)', fontSize: 11, fontWeight: '600' },
   brand: { color: colors.white, fontSize: 17, fontWeight: '800' },
   title: { color: colors.white, fontSize: 24, fontWeight: '800', textAlign: 'center' },
   sub: { color: 'rgba(255,255,255,0.85)', fontSize: 14, textAlign: 'center', lineHeight: 20, paddingHorizontal: 12, maxWidth: 380 },

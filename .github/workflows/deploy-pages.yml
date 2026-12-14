@@ -27,6 +27,8 @@ jobs:
       - run: npm ci
       - run: npx tsc --noEmit
       - run: npx expo export --platform web --output-dir dist
+      # iPhone «Басты экранға қосу»: иконка, атау, manifest
+      - run: node scripts/web-meta.mjs dist /kbm-live/
       # Бетті жаңартқанда (F5) 404 шықпауы үшін
       - run: cp dist/index.html dist/404.html && touch dist/.nojekyll
       - uses: actions/upload-pages-artifact@v3

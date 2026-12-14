@@ -11,6 +11,7 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { workTypeById } from '@/data/permits';
 import { usePermits } from '@/permits/PermitsContext';
 import { Avatar } from '@/profile/Avatar';
+import { BrandLogo } from '@/components/BrandLogo';
 import { useAuth } from '@/auth/AuthContext';
 import { colors, radius } from '@/theme/colors';
 
@@ -37,10 +38,11 @@ export default function HomeScreen() {
         <View style={[styles.header, { paddingTop: insets.top + 14 }]}>
           <View style={styles.headerRow}>
             <View style={styles.brand}>
-              <View style={styles.logo}>
-                <Ionicons name="water" size={18} color={colors.navy} />
+              <BrandLogo size={38} />
+              <View>
+                <Text style={styles.brandText}>KBM Live</Text>
+                <Text style={styles.brandSub}>Қаражанбасмұнай</Text>
               </View>
-              <Text style={styles.brandText}>KBM Live</Text>
             </View>
             <View style={styles.headerRight}>
               <LangSwitch dark />
@@ -228,9 +230,7 @@ function PushBanner() {
         accessibilityRole="button"
         style={styles.pushInner}
       >
-        <View style={styles.pushLogo}>
-          <Ionicons name="water" size={16} color={colors.white} />
-        </View>
+        <BrandLogo size={34} />
         <View style={{ flex: 1 }}>
           <Text style={styles.pushApp}>KBM LIVE · {L('қазір', 'сейчас', 'now')}</Text>
           <Text style={styles.pushTitle}>{L('Нарядқа қолыңыз керек', 'Нужна подпись на наряде', 'Permit needs your signature')}</Text>
@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
   },
   headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  logo: { width: 32, height: 32, borderRadius: 10, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
+  brandSub: { color: 'rgba(255,255,255,0.75)', fontSize: 11, fontWeight: '600' },
   brandText: { color: colors.white, fontSize: 17, fontWeight: '800' },
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   bell: {
@@ -363,7 +363,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 8 },
     elevation: 8,
   },
-  pushLogo: { width: 34, height: 34, borderRadius: 9, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center' },
   pushApp: { fontSize: 11, fontWeight: '600', color: colors.muted, letterSpacing: 0.3 },
   pushTitle: { fontSize: 14, fontWeight: '700', color: colors.text, marginTop: 1 },
   pushText: { fontSize: 13, color: colors.text, marginTop: 1 },
