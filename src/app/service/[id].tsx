@@ -16,11 +16,7 @@ export default function ServiceScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: insets.top + 8 }}>
-      <Pressable
-        onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-        accessibilityRole="button"
-        style={styles.back}
-      >
+      <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} accessibilityRole="button" style={styles.back}>
         <Ionicons name="chevron-back" size={22} color={colors.navy} />
         <Text style={styles.backText}>{t('back')}</Text>
       </Pressable>

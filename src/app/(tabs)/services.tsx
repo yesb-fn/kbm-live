@@ -58,7 +58,7 @@ export default function ServicesScreen() {
               {g.items.map((s) => (
                 <Pressable
                   key={s.id}
-                  onPress={() => router.push(`/service/${s.id}`)}
+                  onPress={() => router.push(s.id === 'permit' ? '/permits' : `/service/${s.id}`)}
                   accessibilityRole="button"
                   style={styles.item}
                 >
@@ -85,12 +85,29 @@ export default function ServicesScreen() {
 
 const styles = StyleSheet.create({
   search: {
-    marginHorizontal: 16, marginTop: 6, flexDirection: 'row', alignItems: 'center', gap: 10, height: 48,
-    paddingHorizontal: 14, borderRadius: 14, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border,
+    marginHorizontal: 16,
+    marginTop: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    height: 48,
+    paddingHorizontal: 14,
+    borderRadius: 14,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   input: { flex: 1, fontSize: 15, color: colors.text, paddingVertical: 0 },
   empty: { textAlign: 'center', color: colors.muted, marginTop: 32, fontSize: 15 },
-  group: { marginHorizontal: 16, marginTop: 14, paddingTop: 14, paddingHorizontal: 8, paddingBottom: 6, borderRadius: radius.lg, backgroundColor: colors.card },
+  group: {
+    marginHorizontal: 16,
+    marginTop: 14,
+    paddingTop: 14,
+    paddingHorizontal: 8,
+    paddingBottom: 6,
+    borderRadius: radius.lg,
+    backgroundColor: colors.card,
+  },
   groupHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 6, paddingBottom: 10 },
   groupDot: { width: 8, height: 8, borderRadius: 4 },
   groupTitle: { fontSize: 15, fontWeight: '700', color: colors.text },

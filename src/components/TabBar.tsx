@@ -6,6 +6,7 @@ import { notificationsList, type IconName } from '@/data/mock';
 import { useLanguage } from '@/i18n/LanguageContext';
 import type { StringKey } from '@/i18n/strings';
 import { colors } from '@/theme/colors';
+import { usePermits } from '@/permits/PermitsContext';
 
 const TABS: Record<string, { icon: IconName; iconOn: IconName; label: StringKey }> = {
   index: { icon: 'home-outline', iconOn: 'home', label: 'tabHome' },
@@ -19,7 +20,8 @@ const TABS: Record<string, { icon: IconName; iconOn: IconName; label: StringKey 
 export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const { t } = useLanguage();
-  const unread = notificationsList.filter((n) => n.unread).length;
+  const { mine } = usePermits();
+  const unread = notificationsList.filter((n) => n.unread).length + mine.length;
 
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 8) }]}>

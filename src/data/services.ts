@@ -32,7 +32,7 @@ export const serviceGroups: ServiceGroup[] = [
       { id: 'hazard', icon: 'warning-outline', name: ['Қауіп туралы хабарлау', 'Сообщить об опасности', 'Report a hazard'], badge: 'new' },
       { id: 'sos', icon: 'call-outline', name: ['SOS байланыс', 'SOS-связь', 'SOS contacts'], badge: 'new' },
       { id: 'medical', icon: 'medkit-outline', name: ['Медосмотр', 'Медосмотр', 'Medical check'] },
-      { id: 'permit', icon: 'construct-outline', name: ['Наряд-рұқсат', 'Наряд-допуск', 'Work permit'], badge: 'soon' },
+      { id: 'permit', icon: 'construct-outline', name: ['Наряд-рұқсат', 'Наряд-допуск', 'Work permit'], badge: 'new' },
     ],
   },
   {
