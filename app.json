@@ -24,7 +24,14 @@
     },
     "plugins": [
       "expo-router",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "KBM Live профиль фотосын таңдау үшін галереяға рұқсат сұрайды.",
+          "cameraPermission": "KBM Live профиль фотосын және жұмыс орнының фотосын түсіру үшін камераға рұқсат сұрайды."
+        }
+      ]
     ],
     "scheme": "kbmlive",
     "experiments": {

@@ -10,6 +10,7 @@ import { signAlertId, useNotifications } from '@/notifications/NotificationsCont
 import { useLanguage } from '@/i18n/LanguageContext';
 import { workTypeById } from '@/data/permits';
 import { usePermits } from '@/permits/PermitsContext';
+import { Avatar } from '@/profile/Avatar';
 import { colors, radius } from '@/theme/colors';
 
 function greetingKey() {
@@ -58,12 +59,19 @@ export default function HomeScreen() {
             </View>
           </View>
 
-          <Text style={styles.greet} accessibilityRole="header">
-            {t(greetingKey())}, {employee.firstName}
-          </Text>
-          <Text style={styles.role}>
-            {pick(employee.position)} · № {employee.employeeNo}
-          </Text>
+          <View style={styles.greetRow}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.greet} accessibilityRole="header">
+                {t(greetingKey())}, {employee.firstName}
+              </Text>
+              <Text style={styles.role}>
+                {pick(employee.position)} · № {employee.employeeNo}
+              </Text>
+            </View>
+            <Pressable onPress={() => router.navigate('/profile')} accessibilityRole="button" accessibilityLabel={t('tabProfile')}>
+              <Avatar size={52} ring />
+            </Pressable>
+          </View>
           <View style={styles.weather}>
             <Ionicons name="partly-sunny-outline" size={16} color={colors.white} />
             <Text style={styles.weatherText}>
@@ -267,6 +275,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   bellBadgeText: { color: colors.white, fontSize: 10, fontWeight: '700' },
+  greetRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 12 },
   greet: { marginTop: 18, color: colors.white, fontSize: 23, fontWeight: '700' },
   role: { marginTop: 4, color: 'rgba(255,255,255,0.82)', fontSize: 14 },
   weather: {

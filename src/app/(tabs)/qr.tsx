@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { employee } from '@/data/mock';
 import { useLanguage } from '@/i18n/LanguageContext';
+import { Avatar } from '@/profile/Avatar';
 import { colors, radius } from '@/theme/colors';
 
 export default function QrScreen() {
@@ -12,7 +13,8 @@ export default function QrScreen() {
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <ScreenHeader title={t('qrTitle')} />
       <View style={styles.card}>
-        <Text style={styles.name}>{employee.fullName}</Text>
+        <Avatar size={84} />
+        <Text style={[styles.name, { marginTop: 12 }]}>{employee.fullName}</Text>
         <Text style={styles.meta}>
           {pick(employee.position)} · № {employee.employeeNo}
         </Text>
