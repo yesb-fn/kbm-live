@@ -6,6 +6,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { gasLimits, gasOk, measureLabels, needsMySignature, personById, roleLabel, workTypeById, ME, type Permit } from '@/data/permits';
 import { useLanguage } from '@/i18n/LanguageContext';
+import { signAlertId, useNotifications } from '@/notifications/NotificationsContext';
 import { usePermits } from '@/permits/PermitsContext';
 import { SignSheet } from '@/permits/SignSheet';
 import { Chip, PageHeader, PrimaryButton, Section, StatusPill, WorkIcon, fmtDay, fmtTime, useL, useTxt } from '@/permits/ui';
@@ -22,6 +23,13 @@ export default function PermitScreen() {
   const [tab, setTab] = useState<Tab>('main');
   const [sheet, setSheet] = useState<null | 'sign' | 'reject'>(null);
   const [qr, setQr] = useState(false);
+  const [needPhoto, setNeedPhoto] = useState(false);
+  const { markRead } = useNotifications();
+
+  // Нарядты ашу — оған қатысты хабарламаны оқу деген сөз
+  useEffect(() => {
+    if (id) markRead(signAlertId(id));
+  }, [id, markRead]);
 
   if (!p) {
     return (
@@ -46,6 +54,18 @@ export default function PermitScreen() {
         {tab === 'main' && <Overview p={p} />}
         {tab === 'safety' && <Safety p={p} />}
         {tab === 'crew' && <Crew p={p} />}
+        {tab === 'site' && needPhoto && !p.photos.after ? (
+          <View style={s.warnBox}>
+            <Ionicons name="camera-outline" size={18} color={colors.warn} />
+            <Text style={s.warnText}>
+              {L(
+                'Нарядты жабу үшін «Аяқталғаннан кейін» фотосын түсіріңіз.',
+                'Чтобы закрыть наряд, сделайте фото «После».',
+                'Take the “After” photo to close the permit.',
+              )}
+            </Text>
+          </View>
+        ) : null}
         {tab === 'site' && <Site p={p} />}
       </ScrollView>
 
@@ -67,7 +87,13 @@ export default function PermitScreen() {
               label={L('Жұмысты аяқтау', 'Закрыть наряд', 'Close permit')}
               tone="ok"
               icon="checkmark-done"
-              onPress={() => close(p.id)}
+              onPress={() => {
+                if (p.photos.after) close(p.id);
+                else {
+                  setTab('site');
+                  setNeedPhoto(true);
+                }
+              }}
             />
           </>
         ) : (
@@ -368,6 +394,17 @@ function QrModal({ p, visible, onClose }: { p: Permit; visible: boolean; onClose
 }
 
 const s = StyleSheet.create({
+  warnBox: {
+    flexDirection: 'row',
+    gap: 8,
+    alignItems: 'center',
+    marginHorizontal: 16,
+    marginTop: 14,
+    padding: 12,
+    borderRadius: 12,
+    backgroundColor: colors.warnSoft,
+  },
+  warnText: { flex: 1, fontSize: 13, fontWeight: '600', color: colors.warn },
   hero: { backgroundColor: colors.white, padding: 16, gap: 10 },
   heroKind: { fontSize: 12, fontWeight: '700', color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5 },
   heroTitle: { fontSize: 20, fontWeight: '800', color: colors.text },

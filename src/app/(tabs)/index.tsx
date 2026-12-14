@@ -5,7 +5,8 @@ import { useEffect, useState } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LangSwitch } from '@/components/LangSwitch';
-import { attention, employee, fieldWeather, nextShift, notificationsList, quickActions } from '@/data/mock';
+import { attention, employee, fieldWeather, nextShift, quickActions } from '@/data/mock';
+import { signAlertId, useNotifications } from '@/notifications/NotificationsContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { workTypeById } from '@/data/permits';
 import { usePermits } from '@/permits/PermitsContext';
@@ -21,7 +22,7 @@ function greetingKey() {
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const { t, pick, lang } = useLanguage();
-  const unread = notificationsList.filter((n) => n.unread).length + usePermits().mine.length;
+  const { badge: unread } = useNotifications();
   const { mine } = usePermits();
   const openService = (id: string) => router.push(id === 'permit' ? '/permits' : `/service/${id}`);
   const L = (kk: string, ru: string, en: string) => (lang === 'ru' ? ru : lang === 'en' ? en : kk);
@@ -180,6 +181,7 @@ export default function HomeScreen() {
 let pushShown = false;
 function PushBanner() {
   const { mine } = usePermits();
+  const { markRead } = useNotifications();
   const { lang, pick } = useLanguage();
   const insets = useSafeAreaInsets();
   const [y] = useState(() => new Animated.Value(-160));
@@ -210,6 +212,7 @@ function PushBanner() {
       <Pressable
         onPress={() => {
           setVisible(false);
+          markRead(signAlertId(first.id));
           router.push(`/permits/${first.id}`);
         }}
         accessibilityRole="button"

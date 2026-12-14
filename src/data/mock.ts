@@ -76,11 +76,12 @@ export const attention: AttentionItem[] = [
   },
 ];
 
-export type NotificationItem = { id: string; icon: IconName; title: Tr; time: Tr; unread: boolean };
+export type NotificationItem = { id: string; icon: IconName; title: Tr; time: Tr; unread: boolean; serviceId: string };
 
 export const notificationsList: NotificationItem[] = [
   {
     id: 'n1',
+    serviceId: 'leave',
     icon: 'checkmark-circle-outline',
     title: ['Демалыс өтінішіңіз мақұлданды', 'Ваше заявление на отпуск одобрено', 'Your leave request was approved'],
     time: ['10 минут бұрын', '10 минут назад', '10 min ago'],
@@ -88,6 +89,7 @@ export const notificationsList: NotificationItem[] = [
   },
   {
     id: 'n2',
+    serviceId: 'payslip',
     icon: 'document-text-outline',
     title: ['Қараша айының есеп парағы дайын', 'Расчётный листок за ноябрь готов', 'November payslip is ready'],
     time: ['Бүгін, 09:12', 'Сегодня, 09:12', 'Today, 09:12'],
@@ -95,6 +97,7 @@ export const notificationsList: NotificationItem[] = [
   },
   {
     id: 'n3',
+    serviceId: 'news',
     icon: 'megaphone-outline',
     title: ['Өндірістік қауіпсіздік апталығы басталды', 'Началась неделя промышленной безопасности', 'Industrial safety week has started'],
     time: ['21.11', '21.11', '21 Nov'],

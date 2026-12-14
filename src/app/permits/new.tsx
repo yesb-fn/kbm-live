@@ -334,6 +334,15 @@ export default function NewPermit() {
                   </Pressable>
                 );
               })}
+              {!ms.every((m) => m.done) ? (
+                <Text style={[s.hint, { color: colors.warn, fontWeight: '600' }]}>
+                  {L(
+                    'Әрі қарай өту үшін барлық шараны белгілеңіз.',
+                    'Чтобы продолжить, отметьте все меры.',
+                    'Tick every measure to continue.',
+                  )}
+                </Text>
+              ) : null}
             </Section>
           </>
         )}

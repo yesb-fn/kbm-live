@@ -2,11 +2,11 @@ import { Ionicons } from '@expo/vector-icons';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { notificationsList, type IconName } from '@/data/mock';
+import { type IconName } from '@/data/mock';
 import { useLanguage } from '@/i18n/LanguageContext';
 import type { StringKey } from '@/i18n/strings';
 import { colors } from '@/theme/colors';
-import { usePermits } from '@/permits/PermitsContext';
+import { useNotifications } from '@/notifications/NotificationsContext';
 
 const TABS: Record<string, { icon: IconName; iconOn: IconName; label: StringKey }> = {
   index: { icon: 'home-outline', iconOn: 'home', label: 'tabHome' },
@@ -20,8 +20,7 @@ const TABS: Record<string, { icon: IconName; iconOn: IconName; label: StringKey 
 export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const { t } = useLanguage();
-  const { mine } = usePermits();
-  const unread = notificationsList.filter((n) => n.unread).length + mine.length;
+  const { badge: unread } = useNotifications();
 
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 8) }]}>
