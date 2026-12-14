@@ -31,7 +31,8 @@
           "photosPermission": "KBM Live профиль фотосын таңдау үшін галереяға рұқсат сұрайды.",
           "cameraPermission": "KBM Live профиль фотосын және жұмыс орнының фотосын түсіру үшін камераға рұқсат сұрайды."
         }
-      ]
+      ],
+      "expo-secure-store"
     ],
     "scheme": "kbmlive",
     "experiments": {

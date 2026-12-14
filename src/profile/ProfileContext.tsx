@@ -7,8 +7,8 @@ import { Platform } from 'react-native';
 const PHOTO_KEY = 'kbm.photo';
 const SETTINGS_KEY = 'kbm.settings';
 
-export type Settings = { push: boolean; faceId: boolean; offline: boolean };
-const DEFAULT_SETTINGS: Settings = { push: true, faceId: true, offline: false };
+export type Settings = { push: boolean; offline: boolean };
+const DEFAULT_SETTINGS: Settings = { push: true, offline: false };
 
 type Value = {
   photo: string | null;

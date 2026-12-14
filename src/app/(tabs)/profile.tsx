@@ -14,6 +14,7 @@ import { usePermits } from '@/permits/PermitsContext';
 import { Avatar } from '@/profile/Avatar';
 import { PhotoSheet } from '@/profile/PhotoSheet';
 import { useProfile, type Settings } from '@/profile/ProfileContext';
+import { useAuth } from '@/auth/AuthContext';
 import { colors, radius } from '@/theme/colors';
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -24,6 +25,7 @@ export default function ProfileScreen() {
   const { mine } = usePermits();
   const { badge } = useNotifications();
   const { settings, setSetting } = useProfile();
+  const { autoLock, setAutoLock, lock } = useAuth();
   const [sheet, setSheet] = useState(false);
   const L = (kk: string, ru: string, en: string) => (lang === 'ru' ? ru : lang === 'en' ? en : kk);
   const go = (href: string) => router.push(href as never);
@@ -76,7 +78,9 @@ export default function ProfileScreen() {
           <Pressable onPress={() => go('/profile/details')} accessibilityRole="button" style={s.meText}>
             <View style={{ flex: 1 }}>
               <Text style={s.name}>{employee.fullName.split(' ').slice(0, 2).reverse().join(' ')}</Text>
-              <Text style={s.meSub} numberOfLines={1}>{pick(employee.position)}</Text>
+              <Text style={s.meSub} numberOfLines={1}>
+                {pick(employee.position)}
+              </Text>
               <Text style={s.meSub} numberOfLines={1}>
                 № {employee.employeeNo} · {pick(employee.workplace)}
               </Text>
@@ -169,20 +173,26 @@ export default function ProfileScreen() {
             <Text style={[s.rowTitle, { flex: 1 }]}>{L('Тіл', 'Язык', 'Language')}</Text>
             <LangSwitch />
           </View>
-          <Toggle
-            k="push"
-            icon="notifications-outline"
-            title={L('Push-хабарламалар', 'Push-уведомления', 'Push notifications')}
-            settings={settings}
-            onChange={setSetting}
+          <Row
+            icon="keypad-outline"
+            title={L('Кіру кодын өзгерту', 'Изменить код входа', 'Change sign-in code')}
+            onPress={() => go('/profile/pin')}
           />
-          <Toggle
-            k="faceId"
-            icon="scan-outline"
-            title={L('Face ID арқылы кіру', 'Вход по Face ID', 'Sign in with Face ID')}
-            settings={settings}
-            onChange={setSetting}
-          />
+          <View style={[s.row, s.divider]}>
+            <View style={s.icon}>
+              <Ionicons name="lock-closed-outline" size={22} color={colors.blue} />
+            </View>
+            <Text style={[s.rowTitle, { flex: 1 }]}>
+              {L('1 минуттан соң құлыптау', 'Блокировать через 1 минуту', 'Auto-lock after 1 min')}
+            </Text>
+            <Switch
+              value={autoLock}
+              onValueChange={setAutoLock}
+              trackColor={{ true: colors.blue, false: colors.border }}
+              thumbColor={colors.white}
+              accessibilityLabel={L('Автоқұлып', 'Автоблокировка', 'Auto-lock')}
+            />
+          </View>
           <Toggle
             k="offline"
             icon="cloud-offline-outline"
@@ -198,7 +208,7 @@ export default function ProfileScreen() {
           />
         </Group>
 
-        <Pressable accessibilityRole="button" style={[s.card, s.logout]}>
+        <Pressable onPress={lock} accessibilityRole="button" style={[s.card, s.logout]}>
           <Ionicons name="log-out-outline" size={20} color="#B42318" />
           <Text style={s.logoutText}>{L('Шығу', 'Выйти', 'Log out')}</Text>
         </Pressable>

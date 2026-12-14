@@ -11,6 +11,7 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { workTypeById } from '@/data/permits';
 import { usePermits } from '@/permits/PermitsContext';
 import { Avatar } from '@/profile/Avatar';
+import { useAuth } from '@/auth/AuthContext';
 import { colors, radius } from '@/theme/colors';
 
 function greetingKey() {
@@ -190,6 +191,7 @@ let pushShown = false;
 function PushBanner() {
   const { mine } = usePermits();
   const { markRead } = useNotifications();
+  const { status } = useAuth();
   const { lang, pick } = useLanguage();
   const insets = useSafeAreaInsets();
   const [y] = useState(() => new Animated.Value(-160));
@@ -197,7 +199,7 @@ function PushBanner() {
   const first = mine[0];
 
   useEffect(() => {
-    if (pushShown || !first) return;
+    if (pushShown || !first || status !== 'unlocked') return;
     pushShown = true;
     const t1 = setTimeout(() => {
       setVisible(true);
@@ -211,7 +213,7 @@ function PushBanner() {
       clearTimeout(t1);
       clearTimeout(t2);
     };
-  }, [first, y]);
+  }, [first, y, status]);
 
   if (!visible || !first) return null;
   const L = (kk: string, ru: string, en: string) => (lang === 'ru' ? ru : lang === 'en' ? en : kk);

@@ -1,10 +1,12 @@
-// Қол қою терезесі: тексеру + PIN немесе Face ID (демо: кез келген 4 сан)
+// Қол қою терезесі: тексеру белгісі + кіру коды (сол код тексеріледі)
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { type Permit, workTypeById } from '@/data/permits';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { colors, radius } from '@/theme/colors';
+import { PIN_LENGTH, useAuth } from '@/auth/AuthContext';
+import { PinPad } from '@/auth/PinPad';
 import { PrimaryButton, useL } from './ui';
 
 type Mode = 'sign' | 'reject';
@@ -30,6 +32,9 @@ export function SignSheet({
   const [pin, setPin] = useState('');
   const [comment, setComment] = useState('');
   const [state, setState] = useState<'form' | 'checking' | 'done'>('form');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const { verify } = useAuth();
 
   const finish = () => {
     setState('checking');
@@ -42,11 +47,27 @@ export function SignSheet({
     }, 700);
   };
 
-  const press = (d: string) => {
-    if (!checked || state !== 'form') return;
-    const next = d === '<' ? pin.slice(0, -1) : pin.length < 4 ? pin + d : pin;
-    setPin(next);
-    if (next.length === 4) finish(); // демо: кез келген 4 сан қабылданады
+  const onPin = async (v: string) => {
+    if (!checked || busy || state !== 'form') return;
+    setError(null);
+    setPin(v);
+    if (v.length < PIN_LENGTH) return;
+    setBusy(true);
+    const r = await verify(v); // қол қою коды = кіру коды
+    setBusy(false);
+    if (r.ok) finish();
+    else {
+      setError(
+        r.blockedUntil
+          ? L('Тым көп қате. 30 секунд күтіңіз.', 'Слишком много ошибок. Подождите 30 секунд.', 'Too many attempts. Wait 30 seconds.')
+          : L(
+              `Код қате. Қалған әрекет: ${r.attemptsLeft}`,
+              `Неверный код. Осталось попыток: ${r.attemptsLeft}`,
+              `Wrong code. Attempts left: ${r.attemptsLeft}`,
+            ),
+      );
+      setTimeout(() => setPin(''), 350);
+    }
   };
 
   const wt = workTypeById(permit.workType);
@@ -60,7 +81,7 @@ export function SignSheet({
             <View style={s.center}>
               <View style={[s.bigIcon, { backgroundColor: state === 'done' ? colors.okSoft : colors.blueSoft }]}>
                 <Ionicons
-                  name={state === 'done' ? 'checkmark-circle' : 'finger-print'}
+                  name={state === 'done' ? 'checkmark-circle' : 'shield-checkmark-outline'}
                   size={56}
                   color={state === 'done' ? colors.ok : colors.blue}
                 />
@@ -125,31 +146,17 @@ export function SignSheet({
                 </Text>
               </Pressable>
 
-              <Text style={[s.pinLabel, !checked && { opacity: 0.4 }]}>{L('PIN-кодты енгізіңіз', 'Введите PIN-код', 'Enter PIN')}</Text>
-              <View style={[s.dots, !checked && { opacity: 0.4 }]}>
-                {[0, 1, 2, 3].map((i) => (
-                  <View key={i} style={[s.dot, i < pin.length && { backgroundColor: colors.navy, borderColor: colors.navy }]} />
-                ))}
-              </View>
-              <View style={[s.pad, !checked && { opacity: 0.4 }]}>
-                {['1', '2', '3', '4', '5', '6', '7', '8', '9', 'face', '0', '<'].map((k) => (
-                  <Pressable
-                    key={k}
-                    onPress={() => (k === 'face' ? checked && finish() : press(k))}
-                    accessibilityRole="button"
-                    accessibilityLabel={k === 'face' ? 'Face ID' : k === '<' ? L('Өшіру', 'Стереть', 'Delete') : k}
-                    style={s.key}
-                  >
-                    {k === 'face' ? (
-                      <Ionicons name="scan-outline" size={26} color={colors.navy} />
-                    ) : k === '<' ? (
-                      <Ionicons name="backspace-outline" size={24} color={colors.navy} />
-                    ) : (
-                      <Text style={s.keyText}>{k}</Text>
-                    )}
-                  </Pressable>
-                ))}
-              </View>
+              <Text style={[s.pinLabel, !checked && { opacity: 0.4 }]}>
+                {L('Кіру кодыңызды енгізіңіз', 'Введите ваш код входа', 'Enter your sign-in code')}
+              </Text>
+              <Text style={s.pinError}>{error ?? ' '}</Text>
+              <PinPad
+                value={pin}
+                onChange={onPin}
+                error={!!error}
+                disabled={!checked || busy}
+                deleteLabel={L('Өшіру', 'Стереть', 'Delete')}
+              />
               <Pressable onPress={onClose} accessibilityRole="button" style={s.cancel}>
                 <Text style={s.cancelText}>{L('Болдырмау', 'Отмена', 'Cancel')}</Text>
               </Pressable>
@@ -187,6 +194,7 @@ const s = StyleSheet.create({
     borderColor: colors.border,
   },
   checkText: { flex: 1, fontSize: 14, color: colors.text, lineHeight: 20 },
+  pinError: { textAlign: 'center', color: '#B42318', fontSize: 13, fontWeight: '600', marginTop: 6, minHeight: 18 },
   pinLabel: { textAlign: 'center', marginTop: 18, fontSize: 14, fontWeight: '600', color: colors.text },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 14, marginTop: 10 },
   dot: { width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: colors.muted },
